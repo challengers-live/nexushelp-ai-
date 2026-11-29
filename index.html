@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050916">
+<meta name="description" content="NEXUS HELP / AI: a community problem-solving prototype to understand civic issues, draft complaints and find help.">
+<title>NEXUS HELP / AI — Community Problem Solving</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050916;--text:#edf4ff;--muted:#a3b3d1;--cyan:#38e8ff;--violet:#9b7bff;--green:#6ff0bd;--amber:#ffd27a;--red:#ff5a6e;--line:rgba(150,185,255,.18);--glass:rgba(17,27,55,.62);--display:"Space Grotesk",system-ui,sans-serif;--body:"Plus Jakarta Sans",system-ui,"Segoe UI",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{background:var(--bg);color:var(--text);font:16px/1.6 var(--body);overflow-x:hidden}
+[hidden]{display:none!important}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.2}
+a{color:var(--cyan)}
+.bg{position:fixed;inset:0;z-index:-2;overflow:hidden;background:linear-gradient(160deg,#030510,#081231 50%,#05050d)}
+.orb{position:absolute;border-radius:50%;width:70vmax;height:70vmax;opacity:.34;will-change:transform}
+.o1{top:-35vmax;left:-25vmax;background:radial-gradient(circle,#1670ff 0,transparent 65%);animation:drift 18s ease-in-out infinite alternate}
+.o2{top:15vh;right:-40vmax;background:radial-gradient(circle,#7a3dff 0,transparent 65%);animation:drift 23s ease-in-out infinite alternate-reverse}
+.o3{bottom:-40vmax;left:5vw;background:radial-gradient(circle,#00b8c9 0,transparent 62%);animation:drift 27s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(9vw,7vh,0) scale(1.12)}}
+#particles{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.skip{position:absolute;left:10px;top:-80px;background:#fff;color:#000;padding:10px;z-index:99;border-radius:8px}.skip:focus{top:10px}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+
+/* Navigation */
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px max(14px,3vw);background:rgba(4,8,22,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;color:var(--text);text-decoration:none;font:700 15px var(--display);letter-spacing:.5px;white-space:nowrap}
+.brand b{color:var(--cyan)}
+.mark{width:34px;height:34px;flex:none}
+.links{display:flex;gap:2px;margin-left:auto;list-style:none}
+.links a{display:block;color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:600;padding:9px 11px;border-radius:10px;transition:.2s}
+.links a:hover,.links a.active{color:#fff;background:rgba(80,130,255,.16);box-shadow:inset 0 0 0 1px var(--line)}
+.sos{background:#c91e38;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:9px 13px;border-radius:10px;white-space:nowrap}
+.menu{display:none;background:transparent;border:1px solid var(--line);color:var(--text);border-radius:10px;width:42px;height:40px;font-size:20px;cursor:pointer}
+@media(max-width:1200px){
+ .sos{margin-left:auto}.menu{display:block}
+ .links{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;background:#070d21;padding:10px 14px 16px;border-bottom:1px solid var(--line);max-height:calc(100vh - 64px);overflow:auto}
+ .links.open{display:flex}.links a{padding:13px;font-size:15px}
+}
+@media(max-width:420px){.brand{font-size:13px}.mark{width:28px;height:28px}.nav{gap:8px;padding-inline:10px}.sos{padding:8px;font-size:12px}}
+
+/* Layout */
+main{max-width:1160px;margin:auto;padding:0 16px}
+section.sec{padding:64px 0 10px}
+.head{margin-bottom:24px;max-width:720px}
+.eyebrow{color:var(--cyan);font-size:13px;font-weight:700}
+.head h2{font-size:clamp(27px,5vw,42px);margin:4px 0 8px}
+.head p,.muted{color:var(--muted)}
+.small{font-size:13px}
+.glass{background:linear-gradient(145deg,rgba(34,52,100,.55),rgba(10,16,36,.74));border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.07);min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:16px}
+.tilt{transform-style:preserve-3d;transition:transform .18s ease-out,border-color .25s,box-shadow .25s}
+.tilt:hover{border-color:rgba(56,232,255,.55);box-shadow:0 24px 60px rgba(0,0,0,.4),0 0 28px rgba(56,232,255,.14)}
+.ico{display:grid;place-items:center;width:50px;height:50px;border-radius:15px;font-size:25px;background:linear-gradient(135deg,rgba(56,232,255,.2),rgba(155,123,255,.25));border:1px solid var(--line);margin-bottom:12px;transform:translateZ(25px)}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:1px solid transparent;border-radius:13px;padding:10px 17px;font:700 14px var(--body);cursor:pointer;text-decoration:none;color:#041019;background:linear-gradient(100deg,var(--cyan),#86b8ff 55%,#b49cff);box-shadow:0 5px 22px rgba(56,232,255,.25);transition:transform .2s,box-shadow .2s;text-align:center}
+.btn:hover{transform:translateY(-2px);box-shadow:0 9px 30px rgba(115,130,255,.5)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-60%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .55s}
+.btn:hover::after{left:130%}
+.btn.ghost{background:rgba(70,105,190,.18);color:var(--text);border-color:var(--line);box-shadow:none}
+.btn.small{min-height:38px;padding:7px 12px;font-size:13px}
+.btn:disabled{opacity:.6;cursor:wait}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:30px;padding:4px 11px;border:1px solid rgba(56,232,255,.35);color:var(--cyan);background:rgba(56,232,255,.08)}
+.tag.green{color:var(--green);border-color:rgba(111,240,189,.4);background:rgba(111,240,189,.08)}
+.tag.amber{color:var(--amber);border-color:rgba(255,210,122,.4);background:rgba(255,210,122,.08)}
+
+/* Hero + 3D logo */
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;padding:56px 0 20px;min-height:min(680px,calc(100vh - 70px))}
+.hero h1{font-size:clamp(38px,7vw,74px);letter-spacing:-1.5px;margin:16px 0}
+.grad{background:linear-gradient(90deg,var(--cyan),#8fb4ff,var(--violet),var(--cyan));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:250% 0}}
+.hero p{color:var(--muted);font-size:17px;max-width:540px}
+.stage{height:360px;display:grid;place-items:center;perspective:900px}
+.parallax{transform-style:preserve-3d;transition:transform .25s ease-out}
+.logo3d{position:relative;width:260px;height:260px;transform-style:preserve-3d;animation:float 6s ease-in-out infinite}
+.ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(56,232,255,.6);box-shadow:0 0 22px rgba(56,232,255,.3),inset 0 0 22px rgba(56,232,255,.2)}
+.ring::after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 0 18px 5px var(--cyan);top:-7px;left:50%}
+.r1{animation:r1 12s linear infinite}.r2{inset:14px;border-color:rgba(155,123,255,.7);animation:r2 9s linear infinite}
+@keyframes r1{from{transform:rotateX(70deg) rotateY(12deg) rotateZ(0)}to{transform:rotateX(70deg) rotateY(12deg) rotateZ(360deg)}}
+@keyframes r2{from{transform:rotateX(65deg) rotateY(-48deg) rotateZ(360deg)}to{transform:rotateX(65deg) rotateY(-48deg) rotateZ(0)}}
+.cubewrap{position:absolute;left:80px;top:80px;width:100px;height:100px;transform-style:preserve-3d;animation:sway 8s ease-in-out infinite alternate}
+.face{position:absolute;inset:0;display:grid;place-items:center;border:1px solid rgba(170,225,255,.7);border-radius:12px;background:linear-gradient(135deg,rgba(24,190,230,.55),rgba(100,60,220,.65));font:700 52px var(--display);color:#fff;text-shadow:0 0 16px #fff;box-shadow:inset 0 0 28px rgba(255,255,255,.22)}
+.f1{transform:translateZ(50px)}.f2{transform:rotateY(90deg) translateZ(50px)}.f3{transform:rotateY(-90deg) translateZ(50px)}.f4{transform:rotateY(180deg) translateZ(50px)}.f5{transform:rotateX(90deg) translateZ(50px)}.f6{transform:rotateX(-90deg) translateZ(50px)}
+@keyframes sway{from{transform:rotateX(-18deg) rotateY(-38deg)}to{transform:rotateX(-12deg) rotateY(38deg)}}
+@keyframes float{50%{translate:0 -14px}}
+@media(max-width:800px){.hero{grid-template-columns:1fr;text-align:center;padding-top:20px}.stage{order:-1;height:250px}.logo3d{scale:.8}.hero p{margin:auto}.hero .row{justify-content:center}}
+
+/* Report */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.drop{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:24px 14px;border:2px dashed rgba(56,232,255,.4);border-radius:18px;cursor:pointer;background:rgba(5,15,38,.55);transition:.25s}
+.drop:hover,.drop.over,.drop:focus-visible{border-color:var(--cyan);background:rgba(25,80,130,.25);box-shadow:0 0 30px rgba(56,232,255,.18)}
+.plus{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;font:500 44px/1 var(--display);color:#031019;background:linear-gradient(135deg,var(--cyan),var(--violet));animation:pulse 2.4s infinite;transition:transform .35s}
+.drop:hover .plus{transform:rotate(90deg) scale(1.08)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(56,232,255,.55)}75%,100%{box-shadow:0 0 0 18px rgba(56,232,255,0)}}
+.preview{position:relative;margin-top:12px}
+.preview img{width:100%;max-height:320px;object-fit:contain;border-radius:14px;border:1px solid var(--line);background:#02050e;display:block}
+label.lb{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
+input[type=text],input[type=search],textarea,select{width:100%;font:15px var(--body);color:var(--text);background:rgba(3,9,26,.82);border:1px solid var(--line);border-radius:13px;padding:12px 13px;transition:.2s}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(56,232,255,.18);outline:none}
+.msg{font-size:13.5px;color:var(--amber);margin-top:8px;min-height:1em}
+#results{display:grid;gap:12px}
+.empty{text-align:center;padding:50px 20px}
+.res{animation:rise .55s both;padding:18px}
+.res:nth-child(2){animation-delay:.09s}.res:nth-child(3){animation-delay:.18s}.res:nth-child(4){animation-delay:.27s}.res:nth-child(5){animation-delay:.36s}
+@keyframes rise{from{opacity:0;transform:perspective(700px) rotateX(-12deg) translateY(24px)}to{opacity:1;transform:none}}
+.res h3{font-size:18px;margin:6px 0}
+.res ul,.res ol{padding-left:20px;margin-top:6px}
+.res.danger{border:2px solid var(--red);background:#2b0b17}
+#draft{min-height:300px;font-size:14px;margin-top:8px}
+.loading{text-align:center;padding:48px 20px}
+.spinner{width:76px;height:76px;margin:0 auto 18px;border-radius:50%;border:4px solid rgba(130,160,255,.2);border-top-color:var(--cyan);border-right-color:var(--violet);animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Emergency: deliberately calm */
+.hub{background:#16101f;border:2px solid #a92c46;border-radius:24px;padding:20px}
+.notice{border-left:5px solid var(--amber);background:#2a210f;color:#ffe7b5;padding:13px 15px;border-radius:8px;margin-bottom:16px}
+.big112{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;background:#4a0d1c;border-radius:18px;padding:18px;margin-bottom:16px}
+.call{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:11px 18px;border-radius:12px;background:#d0213d;color:#fff;font-weight:700;text-decoration:none;border:2px solid #ff8a9b}
+.call:hover{background:#ac172f}
+.ecard{background:#0e1428;border:1px solid #3a456b;border-radius:16px;padding:17px}
+.ecard h3{margin-bottom:6px}
+.ecard .row .call{min-height:42px;padding:7px 13px;font-size:14px}
+
+/* Directory */
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
+@media(max-width:600px){.tools{grid-template-columns:1fr}}
+details summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:12px;color:var(--cyan)}
+.dir h3{font-size:17px}
+.linklist{display:grid;gap:7px;margin-top:10px}
+.linklist .btn{justify-content:flex-start;text-align:left}
+
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:50px 16px calc(30px + env(safe-area-inset-bottom))}
+.toast{position:fixed;left:50%;bottom:22px;translate:-50% 20px;opacity:0;pointer-events:none;background:#effaff;color:#07111f;padding:11px 18px;border-radius:12px;font-weight:700;font-size:14px;z-index:50;transition:.3s;width:max-content;max-width:90vw}
+.toast.show{opacity:1;translate:-50% 0}
+.js .reveal{opacity:0;transform:translateY(30px);transition:opacity .7s,transform .7s}
+.js .reveal.in{opacity:1;transform:none}
+.js main{animation:fade .7s}@keyframes fade{from{opacity:0}}
+
+/* Community Radar */
+.flow{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin-top:18px}
+.flow li{font:700 13px var(--display);padding:7px 12px;border:1px solid var(--line);border-radius:30px;background:rgba(40,70,140,.25)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-bottom:16px}
+.stat{background:rgba(10,18,42,.75);border:1px solid var(--line);border-radius:16px;padding:13px}
+.stat b{display:block;font:700 25px var(--display);color:var(--cyan)}
+.stat span{font-size:12.5px;color:var(--muted);display:block;line-height:1.4}
+#map{width:100%;height:auto;display:block;border-radius:14px;background:#071026;border:1px solid var(--line)}
+#map .dot{cursor:pointer}#map .dot:hover circle,#map .dot:focus circle{stroke:#fff;stroke-width:3}
+.cl{display:block;width:100%;text-align:left;color:var(--text);font:inherit;background:rgba(10,18,42,.75);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px;cursor:pointer}
+.cl:hover,.cl[aria-pressed=true]{border-color:var(--cyan)}
+.scroll{max-height:480px;overflow:auto;padding-right:3px}
+dl.dna{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:14px;margin-top:10px}
+dl.dna dt{color:var(--muted)}dl.dna dd{overflow-wrap:anywhere}
+.log{list-style:none;font-size:13.5px;margin-top:8px}.log li{border-left:2px solid var(--violet);padding:3px 0 6px 10px;overflow-wrap:anywhere}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;margin-top:12px}
+.check input{margin-top:5px;flex:none;width:17px;height:17px}
+
+/* Motion off: system setting or manual toggle */
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+.still{scroll-behavior:auto}.still .reveal{opacity:1!important;transform:none!important}.still #particles{display:none}.still .tilt,.still .parallax{transform:none!important}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.js .reveal{opacity:1;transform:none}#particles{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#report">Skip to problem report</a>
+<div class="bg" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+<canvas id="particles" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <a class="brand" href="#home">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#38e8ff"/><stop offset="1" stop-color="#9b7bff"/></linearGradient></defs><path d="M20 2l16 9v18l-16 9-16-9V11z" fill="url(#g)"/><path d="M13 28V12l14 16V12" fill="none" stroke="#06102a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>NEXUS HELP <b>/ AI</b></span>
+  </a>
+  <nav aria-label="Main"><ul class="links" id="links">
+    <li><a href="#home">Home</a></li><li><a href="#report">Report Problem</a></li><li><a href="#radar">Community Radar</a></li><li><a href="#emergency">Emergency Hub</a></li><li><a href="#nearby">Nearby Services</a></li><li><a href="#channels">Official Channels</a></li><li><a href="#about">About NEXUS</a></li>
+  </ul></nav>
+  <a class="sos" href="tel:112" aria-label="Call 112, India emergency number">🇮🇳 112</a>
+  <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links">☰</button>
+</header>
+
+<main>
+<section id="home" class="hero">
+  <div>
+    <span class="tag">Project NEXUS · The Invisible Problem Detector</span>
+    <h1>See the problem.<br><span class="grad">Find the right help.</span></h1>
+    <p>Detect society’s problems before they become society’s crises. Get help with one issue, then connect related reports to see the bigger pattern.</p>
+    <ol class="flow" aria-label="Workflow" style="justify-content:inherit"><li>Report</li><li>→ Connect</li><li>→ Prioritize</li><li>→ Act</li><li>→ Verify</li></ol>
+    <div class="row"><a class="btn" href="#report">＋ Report a problem</a><a class="btn ghost" href="#radar">📡 Community Radar</a></div>
+    <p class="small" style="margin-top:14px">Demo analysis uses on-device text rules. No AI model is connected.</p>
+  </div>
+  <div class="stage" role="img" aria-label="Animated NEXUS HELP AI logo">
+    <div class="parallax" id="parallax"><div class="logo3d" aria-hidden="true">
+      <div class="ring r1"></div><div class="ring r2"></div>
+      <div class="cubewrap"><div class="face f1">N</div><div class="face f2">✚</div><div class="face f3">AI</div><div class="face f4">N</div><div class="face f5"></div><div class="face f6"></div></div>
+    </div></div>
+  </div>
+</section>
+
+<section id="report" class="sec reveal">
+  <div class="head"><span class="eyebrow">Report a problem</span><h2>Turn an issue into a clear next step</h2><p>Nothing is submitted or sent to any authority. After analysis you can add the report to the Community Radar on this device. Photos are never saved.</p></div>
+  <div class="two">
+    <form class="glass" id="form" novalidate>
+      <div class="drop" id="drop" role="button" tabindex="0" aria-label="Upload a photo">
+        <span class="plus" aria-hidden="true">+</span><strong>Add a photo (optional)</strong><span class="muted small">Tap to upload, or drag an image here. Max 15 MB.</span>
+      </div>
+      <input type="file" id="photo" accept="image/*" hidden>
+      <input type="file" id="camera" accept="image/*" capture="environment" hidden>
+      <div class="row"><button type="button" class="btn ghost small" id="camBtn">📷 Take photo</button><button type="button" class="btn ghost small" id="upBtn">🖼️ Choose from gallery</button></div>
+      <div class="preview" id="preview" hidden><img id="previewImg" alt="Preview of your issue photo"><button type="button" class="btn ghost small" id="removePhoto" style="margin-top:8px">✕ Remove photo</button></div>
+
+      <label class="lb" for="desc">Describe the issue</label>
+      <textarea id="desc" maxlength="1500" placeholder="Example: A public water tap near the bus stand has been leaking for 3 days."></textarea>
+      <label class="lb" for="category">Category</label>
+      <select id="category"><option value="auto">Auto-suggest from my description</option></select>
+      <p class="muted small" style="margin-top:6px">This demo cannot read photos. With a photo only, choose a category here.</p>
+      <label class="lb" for="loc">Location</label>
+      <input type="text" id="loc" placeholder="Area, city and nearest landmark" autocomplete="street-address">
+      <div class="row"><button type="button" class="btn ghost" id="detect">📍 Detect My Location</button><button type="submit" class="btn" id="analyzeBtn">✦ Analyze Problem</button></div>
+      <p class="msg" id="formMsg" role="status"></p>
+    </form>
+    <div id="results" aria-live="polite">
+      <div class="glass empty"><div class="ico" style="margin:0 auto 12px">🧭</div><h3>Your results will appear here</h3><p class="muted">Category, department, safety guidance, next steps and a complaint draft.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="radar" class="sec reveal">
+  <div class="head"><span class="eyebrow">Community Radar</span><h2>From isolated reports to one shared picture</h2><p>Related reports become one problem with its own “Problem DNA”. People review, act and verify.</p></div>
+  <div class="notice"><strong>Pilot demo, stored only in this browser.</strong> Reports are not shared with other people, devices or authorities. Grouping and scores use fixed rules, not AI. Anyone using this browser can see and change this data.</div>
+  <div class="row" style="margin:0 0 16px">
+    <button type="button" class="btn small" id="sample">▶ Load sample neighbourhood</button>
+    <button type="button" class="btn ghost small" id="export">⬇ Export data</button>
+    <button type="button" class="btn ghost small" id="clear">🗑 Clear all radar data</button>
+  </div>
+  <p class="msg" id="radarMsg" role="status" style="margin:0 0 10px"></p>
+  <div class="stats" id="kpis"></div>
+  <div class="two">
+    <div class="glass">
+      <h3>Invisible Problem Radar</h3>
+      <p class="muted small" style="margin:4px 0 10px">Schematic position plot, not a street map. Only reports with coordinates appear. Bigger dot: more reports.</p>
+      <svg id="map" viewBox="0 0 600 380" role="group" aria-label="Plot of problem clusters"></svg>
+      <p class="small muted" id="mapNote" style="margin-top:8px"></p>
+      <h3 style="margin-top:18px">Early-warning signals</h3>
+      <p class="muted small">Crisis Prevention Engine, demo rules: an unresolved problem with a hazard keyword, 3 or more reports, or a rise in reports this week. A signal is not a prediction.</p>
+      <ul class="log" id="signals"></ul>
+    </div>
+    <div class="glass">
+      <h3>Problems by priority</h3>
+      <label class="lb" for="statusFilter">Show</label>
+      <select id="statusFilter"><option value="open">Unresolved</option><option value="all">All</option><option value="done">Verified resolved</option></select>
+      <div class="scroll" id="clusters" style="margin-top:12px"></div>
+    </div>
+  </div>
+  <div class="glass" id="detail" style="margin-top:18px" aria-live="polite"></div>
+  <div class="two" style="margin-top:18px">
+    <div class="glass"><h3>Community Power Index</h3><div id="power"></div></div>
+    <div class="glass"><h3>Resolution Memory</h3><p class="muted small">What was tried, what worked and what remains open.</p><label class="lb" for="memSearch">Filter by category, area or action</label><input type="search" id="memSearch"><ul class="log scroll" id="memory"></ul></div>
+  </div>
+  <div class="glass" style="margin-top:18px"><h3>Pilot measures</h3><p class="muted small">Calculated from data in this browser. Sample data does not show real impact.</p><table><tbody id="measures"></tbody></table></div>
+</section>
+
+<section id="emergency" class="sec">
+  <div class="head"><span class="eyebrow" style="color:#ff8a9b">Emergency Hub</span><h2>In danger? Call first.</h2></div>
+  <div class="hub">
+    <div class="notice" role="note"><strong>This prototype is not an emergency dispatch service.</strong> It does not alert anyone or share your location. If you are in immediate danger, call emergency services directly.</div>
+    <div class="big112"><div><h3>India: general emergency number 112</h3><p class="small">Police, fire and rescue, health and other emergency services (ERSS). <a href="https://112.gov.in/about" target="_blank" rel="noopener" style="color:#ffd0d8">Official source</a></p></div><a class="call" href="tel:112">📞 Call 112 (India)</a></div>
+    <label class="lb" for="region" style="margin-top:0">Where are you? Service-specific numbers appear only for a chosen, supported region.</label>
+    <select id="region" style="margin-bottom:16px"><option value="">Select your region</option><option value="IN">India</option><option value="OTHER">Outside India / not sure</option></select>
+    <p class="msg" id="regionMsg" role="status" style="margin:0 0 12px"></p>
+    <div class="grid" id="ecards"></div>
+  </div>
+</section>
+
+<section id="nearby" class="sec reveal">
+  <div class="head"><span class="eyebrow">Nearby Services</span><h2>Find what is around you</h2><p>Buttons open Google Maps searches. Check hours, phone numbers and official status before relying on a listing.</p></div>
+  <div class="glass" style="margin-bottom:16px">
+    <label class="lb" for="area" style="margin-top:0">Search area (optional)</label>
+    <input type="text" id="area" placeholder="City, area or PIN code. Leave blank to search “near me”.">
+    <div class="row"><button class="btn ghost" id="nearDetect" type="button">📍 Use my location</button></div>
+    <p class="msg" id="nearMsg" role="status">Location is requested only when you tap the button.</p>
+  </div>
+  <div class="grid" id="nearGrid"></div>
+</section>
+
+<section id="channels" class="sec reveal">
+  <div class="head"><span class="eyebrow">Official Channels</span><h2>Department and service finder</h2><p>India-focused directory. National links and numbers show a source. Local departments differ by place, so their search results are <strong>unverified</strong> until you confirm them.</p></div>
+  <div class="glass" style="margin-bottom:16px">
+    <div class="tools">
+      <div><label class="lb" for="dirSearch" style="margin-top:0">Filter services</label><input type="search" id="dirSearch" placeholder="Try: water, cyber, highway"></div>
+      <div><label class="lb" for="dirLoc" style="margin-top:0">City, district and state</label><input type="text" id="dirLoc" placeholder="Used in local searches"></div>
+    </div>
+    <p class="small muted">Prefer websites ending in <b>.gov.in</b> or <b>.nic.in</b>, or a provider linked from one. Some real utilities use other domains. Never share OTPs, PINs or passwords. Listed links and numbers were compared with web search results in November 2026. They can change.</p>
+  </div>
+  <div class="grid" id="dirGrid"></div>
+  <p id="dirEmpty" class="muted" hidden>No matching service. Try another word.</p>
+</section>
+
+<section id="about" class="sec reveal">
+  <div class="head"><span class="eyebrow">About NEXUS</span><h2>Helping people move from “something is wrong” to action</h2><p>NEXUS HELP / AI is an independent student/community innovation prototype. It is not a government service and is not affiliated with any authority listed here.</p></div>
+  <div class="glass">
+    <span class="tag green">Works in this prototype</span>
+    <table><tbody>
+      <tr><th>Photo</th><td>Camera or gallery selection and on-device preview. The camera option depends on your device.</td></tr>
+      <tr><th>Triage</th><td>Keyword-based category, department suggestion, hazard warnings, safe tips and next steps. English with some Hindi and Hinglish terms.</td></tr>
+      <tr><th>Complaint</th><td>Editable template draft and copy button.</td></tr>
+      <tr><th>Location</th><td>Browser coordinates, with your permission. It usually needs an HTTPS website; manual entry always works.</td></tr>
+      <tr><th>Community Radar</th><td>On this device: rule-based duplicate grouping with human choice, position plot, Problem DNA, priority score, signals, status workflow, resident verification, resolution memory and pilot measures.</td></tr>
+      <tr><th>Discovery</th><td>Official links, call links, web searches and map searches. These need internet; calls need a phone.</td></tr>
+    </tbody></table>
+    <br><span class="tag amber">Needs an API or backend (not included)</span>
+    <table><tbody>
+      <tr><th>Shared community data</th><td>A server and database (proposed: PostgreSQL + PostGIS) so many residents and teams see the same reports.</td></tr>
+      <tr><th>Real roles and audit trail</th><td>Sign-in, role-based access and a tamper-resistant server log. The history shown here can be erased.</td></tr>
+      <tr><th>SMS intake and live map</th><td>An SMS gateway and a map tile service such as an OpenStreetMap-based provider.</td></tr>
+      <tr><th>Image AI</th><td>A vision model, called through a secure server so keys stay private.</td></tr>
+      <tr><th>Language AI</th><td>A language model for understanding free text and translating complaints.</td></tr>
+      <tr><th>Addresses and places</th><td>Geocoding and places services for street addresses and in-page nearby results.</td></tr>
+      <tr><th>Jurisdiction</th><td>A maintained, verified authority and boundary database.</td></tr>
+      <tr><th>Submission and tracking</th><td>Authorised integrations with authorities, a database, sign-in and privacy safeguards.</td></tr>
+    </tbody></table>
+    <p class="small muted" style="margin-top:14px"><b>Privacy:</b> this page has no online database or analytics and does not upload your report. Reports you add to Community Radar are saved in this browser until you clear them. Google Fonts loads from Google. Opening a search or map link sends the search text, which can include your location, to that service. A detected location in the report form goes into your draft; review it before sharing.</p>
+    <div class="row"><button class="btn ghost" id="motion" type="button" aria-pressed="false">⏸ Turn motion off</button></div>
+  </div>
+</section>
+</main>
+<footer><b>NEXUS HELP / AI</b> · Prototype. Suggestions are not official determinations. No report is sent automatically.</footer>
+<div class="toast" id="toast" role="status"></div>
+<noscript><p style="padding:20px;text-align:center">JavaScript is needed for analysis and service lists. In an emergency in India, call 112.</p></noscript>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const enc=encodeURIComponent;
+const web=q=>"https://www.google.com/search?q="+enc(q);
+const ext=(url,text,cls="btn ghost small")=>`<a class="${cls}" href="${url}" target="_blank" rel="noopener noreferrer">${text} ↗</a>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isCoords=s=>/^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(s.trim());
+function mapUrl(what,where){
+  where=(where||"").trim();
+  if(isCoords(where)){const c=where.replace(/\s/g,"");return "https://www.google.com/maps/search/"+enc(what)+"/@"+c+",14z";}
+  return "https://www.google.com/maps/search/?api=1&query="+enc(what+(where?" in "+where:" near me"));
+}
+let toastTimer;
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove("show"),2600);}
+
+/* ---------- Classification rules ---------- */
+const CATS={
+ water:{name:"Water supply / leakage",dept:"Water Supply Department, water board or municipal water services",dir:"water",
+  kw:[[/\b(water supply|no water|water leak\w*|pipe ?(line)? (burst|leak\w*|broken)|dirty water|contaminated water)\b/,5],[/\b(tap|pipe|pipeline|water|paani|pani|nal)\b/,2],[/\bleak\w*\b/,1],[/पानी|जल आपूर्ति|नल|पाइप/,3]],
+  diy:["For your own tap only: close its supply valve if it is easy and dry to reach.","Place a bucket under a small drip and keep the area dry.","Do not dig up or alter public pipes. Do not drink water that looks or smells unusual."]},
+ electricity:{name:"Electricity supply / electrical fault",dept:"Electricity distribution company (DISCOM)",dir:"electricity",
+  kw:[[/\b(power cut|no power|power outage|electricity|transformer|voltage|electric (pole|wire|meter|box))\b/,5],[/\b(wire|wires|current|bijli|meter)\b/,3],[/बिजली|ट्रांसफार्मर|तार/,4]],diy:[]},
+ streetlight:{name:"Street lighting",dept:"Municipal electrical section or street-light maintenance agency",dir:"municipal",
+  kw:[[/\b(street ?-?lights?|street ?-?lamps?|lamp ?-?posts?|light pole)\b/,8],[/स्ट्रीट ?लाइट|सड़क की बत्ती/,8]],diy:[]},
+ road:{name:"Road / footpath damage",dept:"Municipality, PWD or highway authority (depends on who owns the road)",dir:"pwd",
+  kw:[[/\b(pot ?holes?|road damage|broken road|damaged road|footpath|pavement|highway|bridge|gadd?ha)\b/,5],[/\b(road|sadak)\b/,2],[/गड्ढ|सड़क|पुल/,3]],
+  diy:["Warn people you know to avoid the spot.","Take photos only from a safe place, away from traffic.","Do not stand in the road or try to fill or repair public road damage yourself."]},
+ waste:{name:"Waste collection / sanitation",dept:"Municipal sanitation or solid-waste management department",dir:"waste",
+  kw:[[/\b(garbage|trash|rubbish|waste|litter\w*|dump\w*|dustbin|kachra|kooda)\b/,5],[/कचरा|कूड़ा|सफाई/,5]],
+  diy:["Keep your own household waste covered and separated.","For light, ordinary litter only, use gloves and a tool, then wash your hands.","Never touch medical waste, sharp objects, chemicals, batteries or dead animals, and do not burn waste."]},
+ drain:{name:"Drainage / sewer / waterlogging",dept:"Municipal drainage or sewerage department",dir:"drain",
+  kw:[[/\b(sewer\w*|sewage|drain\w*|man ?holes?|gutter|water ?-?logg\w*|naali|nali)\b/,6],[/\b(flood\w*|stagnant)\b/,4],[/नाली|सीवर|जलभराव|मैनहोल/,6]],diy:[]},
+ tree:{name:"Fallen or risky tree",dept:"Municipal horticulture or tree cell; Forest Department for forest land",dir:"forest",
+  kw:[[/\b(tree|trees|branch\w*)\b/,6],[/पेड़/,6]],diy:[]},
+ wildlife:{name:"Forest / wildlife concern",dept:"State Forest Department or authorised wildlife rescue",dir:"forest",
+  kw:[[/\b(wild ?life|wild animal|snake|monkey|leopard|elephant|tiger|bear|poach\w*|forest)\b/,7],[/साँप|सांप|जंगली|तेंदुआ|वन विभाग/,7]],diy:[]},
+ fire:{name:"Fire / smoke / gas hazard",dept:"Fire and Rescue; gas distributor for gas leaks",dir:"fire",
+  kw:[[/\b(on fire|caught fire|smoke|burning|flames?|gas leak\w*|smell of gas|gas smell|aag)\b/,9],[/\bfire\b/,6],[/आग|धुआं|गैस/,8]],diy:[]},
+ cyber:{name:"Cybercrime / online fraud",dept:"National Cyber Crime Reporting Portal and police cyber cell",dir:"cyber",
+  kw:[[/\b(cyber\w*|online (fraud|scam)|scam\w*|otp|upi fraud|phishing|hack\w*|fake (link|profile|account))\b/,7],[/ऑनलाइन धोखा|साइबर/,7]],diy:[]},
+ safety:{name:"Public safety / crime",dept:"Police",dir:"police",
+  kw:[[/\b(theft|stolen|robbery|assault\w*|attack\w*|violence|harass\w*|stalk\w*|threat\w*|fight\w*|missing (child|person|girl|boy))\b/,8],[/चोरी|हमला|मारपीट|धमकी/,8]],diy:[]},
+ medical:{name:"Medical concern",dept:"Ambulance or healthcare provider",dir:"health",
+  kw:[[/\b(injur\w*|unconscious|bleeding|not breathing|heart attack|chest pain|seizure|medical|accident)\b/,8],[/घायल|बेहोश|दुर्घटना/,8]],diy:[]},
+ consumer:{name:"Consumer complaint",dept:"The seller or provider first; then the National Consumer Helpline",dir:"consumer",
+  kw:[[/\b(refund|defective|overcharg\w*|warranty|seller|shop(keeper)?|product|consumer)\b/,5]],diy:["Keep the bill, warranty, screenshots and messages.","Send the seller a written request and save the reply."]},
+ railway:{name:"Railway issue",dept:"Indian Railways (Rail Madad)",dir:"rail",
+  kw:[[/\b(train|railway|rail station|platform|coach|irctc)\b/,7],[/रेल|ट्रेन/,7]],diy:[]},
+ general:{name:"General civic issue",dept:"Local civic body or relevant service provider",dir:"municipal",kw:[],diy:[]}
+};
+const HAZARDS=[
+ [/\b(live wire|exposed wires?|(fallen|hanging|broken|loose) (electric\w*|power)? ?(wires?|cables?|lines?|pole)|wires? (is |are )?(fallen|hanging|exposed|broken|down)|spark\w*|electric ?shock|electrocut\w*|current lag|wires? (has |have |had )?(fell|fallen|broke|broken|snapped|came down)|(taar|tar) .{0,15}(toot|tut|gir|latak)\w*)\b|करंट|चिंगारी|(तार.{0,15}(टूट|गिर|लटक))/,"Electrical hazard: stay well away. Do not touch wires, poles or nearby water. Keep others back.","electricity"],
+ [/\b(wires?|electric\w*|transformer)\b[\s\S]*\bwater\b|\bwater\b[\s\S]*\b(wires?|electric\w*|transformer)\b/,"Water near electricity can be deadly. Stay out of the water and away from the equipment.",null],
+ [/\b(gas leak\w*|leak\w* gas|smell of gas|gas smell\w*|lpg|cylinder leak\w*)\b|गैस/,"Possible gas leak: move away. Do not light flames or use electrical switches. Call from a safe place.","fire"],
+ [/\b(on fire|caught fire|fire|flames?|burning|smoke|explosion|blast|aag lag\w*)\b|आग|धमाका/,"Possible fire: leave the area, alert people nearby and call from a safe place. Do not go back inside.","fire"],
+ [/\b(collaps\w*|cave ?-?in|sinkhole|landslide|building crack\w*|(falling|fallen) (wall|building|tree|branch))\b|ढह|भूस्खलन/,"Possible structural hazard: keep clear and do not try to move debris.",null],
+ [/\b(open man ?hole|man ?hole (is )?(open|uncovered|without))\b|खुला मैनहोल/,"Open manhole: keep away and warn others from a safe spot. Never enter a manhole or sewer.","drain"],
+ [/\b(sewer|sewage|septic)\b/,"Sewage and sewer gases are dangerous. Do not enter, touch or clean the sewer yourself.",null],
+ [/\b(flood\w*|swept away|drown\w*)\b|बाढ़|डूब/,"Floodwater hazard: do not walk or drive through it. Move to higher ground.",null],
+ [/\b(snake|leopard|elephant|tiger|bear|wild animal|animal attack|dog bite)\b|साँप|सांप|तेंदुआ/,"Animal hazard: keep your distance. Do not catch, chase or feed it. A bite needs urgent medical care.","wildlife"],
+ [/\b(injur\w*|unconscious|bleeding|not breathing|heart attack|chest pain|seizure|accident|trapped)\b|घायल|बेहोश|फंस/,"Someone may need urgent help: call 112 in India, or your local emergency number. Do not enter a dangerous area.","medical"],
+ [/\b(assault\w*|attack\w*|weapon|knife|gun|violence|kidnap\w*|threat\w*|being followed|missing (child|girl|boy|person))\b|हमला|धमकी|अपहरण/,"Personal safety risk: get to a safe place and call the police. Do not confront anyone.",null],
+ [/\b(chemical (leak|spill)|toxic|acid)\b/,"Possible chemical hazard: move away and do not touch or smell it.",null]
+];
+function classify(text,chosen){
+  const s=text.toLowerCase();
+  const hazards=HAZARDS.filter(h=>h[0].test(s));
+  let key=chosen,matched=chosen!=="auto";
+  if(chosen==="auto"){
+    let best=0;key="general";
+    for(const [k,c] of Object.entries(CATS)){
+      const score=c.kw.reduce((n,[re,w])=>n+(re.test(s)?w:0),0);
+      if(score>best){best=score;key=k;}
+    }
+    if(!best&&hazards.length){const h=hazards.find(x=>x[2]);if(h)key=h[2];}
+    matched=best>0;
+  }
+  return{key,cat:CATS[key],matched,hazards:hazards.map(h=>h[1])};
+}
+const ALWAYS_RISKY=["electricity","streetlight","drain","tree","wildlife","fire","medical","safety"];
+
+for(const [k,c] of Object.entries(CATS)){$("category").add(new Option(c.name,k));}
+
+/* ---------- Photo ---------- */
+let photoUrl="";
+function setPhoto(f){
+  if(!f)return;
+  if(!f.type.startsWith("image/")){$("formMsg").textContent="Please choose an image file.";return;}
+  if(f.size>15*1024*1024){$("formMsg").textContent="That image is over 15 MB. Choose a smaller one.";return;}
+  if(photoUrl)URL.revokeObjectURL(photoUrl);
+  photoUrl=URL.createObjectURL(f);$("previewImg").src=photoUrl;$("preview").hidden=false;$("formMsg").textContent="";markStale();
+}
+function clearPhoto(){if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl="";$("previewImg").removeAttribute("src");$("preview").hidden=true;$("photo").value=$("camera").value="";markStale();}
+$("previewImg").onerror=()=>{if(photoUrl){clearPhoto();$("formMsg").textContent="This image format could not be shown. Try JPG or PNG.";}};
+$("drop").onclick=()=>$("photo").click();
+$("drop").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("photo").click();}};
+$("upBtn").onclick=()=>$("photo").click();
+$("camBtn").onclick=()=>$("camera").click();
+$("photo").onchange=$("camera").onchange=e=>setPhoto(e.target.files[0]);
+$("removePhoto").onclick=clearPhoto;
+["dragenter","dragover"].forEach(n=>$("drop").addEventListener(n,e=>{e.preventDefault();$("drop").classList.add("over");}));
+["dragleave","drop"].forEach(n=>$("drop").addEventListener(n,e=>{e.preventDefault();$("drop").classList.remove("over");}));
+$("drop").addEventListener("drop",e=>setPhoto(e.dataTransfer.files[0]));
+["dragover","drop"].forEach(n=>window.addEventListener(n,e=>e.preventDefault()));
+
+/* ---------- Location ---------- */
+function locate(button,input,msg){
+  if(!navigator.geolocation){msg.textContent="Location is not supported here. Please type it.";return;}
+  const label=button.textContent;button.disabled=true;button.textContent="⏳ Detecting…";msg.textContent="Waiting for permission…";
+  const done=()=>{button.disabled=false;button.textContent=label;};
+  navigator.geolocation.getCurrentPosition(p=>{
+    done();input.value=p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5);
+    input.dispatchEvent(new Event("input"));
+    msg.textContent="Location added (accuracy about "+Math.round(p.coords.accuracy)+" m). Add a landmark or city for official searches.";
+  },err=>{
+    done();msg.textContent=(err.code===1?"Location permission was denied.":"Could not detect your location.")+" Please type it. Some browsers block location for downloaded files.";
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+}
+$("detect").onclick=()=>locate($("detect"),$("loc"),$("formMsg"));
+$("nearDetect").onclick=()=>locate($("nearDetect"),$("area"),$("nearMsg"));
+
+/* ---------- Analysis ---------- */
+let run=0,hasResult=false;
+function markStale(){
+  if(!hasResult||$("stale"))return;
+  $("radarAdd")&&$("radarAdd").remove();
+  $("results").insertAdjacentHTML("afterbegin",'<div class="notice" id="stale" style="margin:0">You changed the report. Tap Analyze Problem again to update the results.</div>');
+}
+["desc","loc","category"].forEach(id=>$(id).addEventListener("input",()=>{
+  if($("analyzeBtn").disabled){run++;$("analyzeBtn").disabled=false;$("results").innerHTML='<div class="glass empty">Report changed. Tap Analyze Problem.</div>';}
+  markStale();
+}));
+$("form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const d=$("desc").value.trim(),l=$("loc").value.trim(),chosen=$("category").value;
+  if(!d&&!photoUrl){$("formMsg").textContent="Describe the problem, or add a photo and choose a category.";$("desc").focus();return;}
+  if(!d&&chosen==="auto"){$("formMsg").textContent="This demo cannot analyze photos. Add a short description or choose a category.";$("desc").focus();return;}
+  $("formMsg").textContent="";
+  const id=++run,hadPhoto=!!photoUrl;hasResult=false;
+  $("analyzeBtn").disabled=true;
+  $("results").innerHTML='<div class="glass loading"><div class="spinner"></div><h3 id="step">Reading your description…</h3><p class="muted small">Running demo text rules on your device</p></div>';
+  if(window.innerWidth<=860)$("results").scrollIntoView({block:"start"});
+  setTimeout(()=>{if(id===run&&$("step"))$("step").textContent="Checking safety keywords…";},550);
+  setTimeout(()=>{if(id===run){$("analyzeBtn").disabled=false;render(d,l,chosen,hadPhoto);}},1200);
+});
+function render(d,l,chosen,hadPhoto){
+  const r=classify(d,chosen),c=r.cat;
+  const danger=r.hazards.length>0;
+  const risky=danger||ALWAYS_RISKY.includes(r.key);
+  const place=l&&!isCoords(l)?l:"";
+  let safety;
+  if(danger){
+    safety=`<div class="glass res danger" role="alert"><h3>⚠️ Possible danger: do not attempt repairs</h3><ul>${r.hazards.map(h=>`<li>${h}</li>`).join("")}</ul><div class="row"><a class="call" href="tel:112">📞 Call 112 (India)</a><a class="btn ghost" href="#emergency">Emergency Hub</a></div><p class="small" style="margin-top:8px">Outside India, call your local emergency number.</p></div>`;
+  }else if(risky){
+    safety=`<div class="glass res"><h3>🛑 Leave this to trained people</h3><p>Do not try to repair or handle this yourself. Keep a safe distance. If anyone is in danger, call emergency services (112 in India).</p></div>`;
+  }else if(c.diy.length){
+    safety=`<div class="glass res"><h3>🛠️ Safe small steps</h3><ul>${c.diy.map(x=>`<li>${x}</li>`).join("")}</ul><p class="muted small">Only if there is no risk. If unsure, do nothing and report it.</p></div>`;
+  }else{
+    safety=`<div class="glass res"><h3>🛡️ No DIY advice available</h3><p>The demo cannot judge this safely. Do not attempt a repair; ask the responsible service. No detected warning does not mean it is safe.</p></div>`;
+  }
+  const steps=[];
+  if(danger)steps.push("Get to safety and contact emergency services first. A written complaint can wait.");
+  if(r.key==="cyber")steps.push("For financial cyber fraud in India, call 1930 quickly, contact your bank through its official number and report at cybercrime.gov.in. Never share OTPs or PINs.");
+  else steps.push("Confirm which authority is responsible for this exact location.");
+  steps.push("Record the date, time, exact place and landmark. Take evidence only when safe.","File through the official portal or helpline and review your draft first.","Save the reference number, then follow up or escalate through the official grievance process.");
+  const today=new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
+  const subject=c.name+(l?" at "+l:"");
+  const draft=`Date: ${today}
+
+To: The concerned officer
+${c.dept}
+
+Subject: Complaint regarding ${subject}
+
+Respected Sir/Madam,
+
+I wish to report an issue under the category "${c.name}".
+
+Location: ${l||"[add exact address and nearest landmark]"}
+
+Details: ${d||"[describe what you see and since when]"}
+${danger?"\nThis may involve a safety risk. I request urgent attention.\n":""}${hadPhoto?"\nI have a photograph of the issue, which I can attach or share.\n":""}
+I request you to inspect the matter, take appropriate action and provide a complaint reference number.
+
+Thank you.
+
+Yours faithfully,
+[Your name]
+[Your contact details]`;
+  const how=chosen!=="auto"?"Category chosen by you":(r.matched?"Matched from keywords":"No clear keyword match, please check");
+  $("results").innerHTML=`
+  <div class="glass res"><span class="tag amber">Demo analysis · text rules, not AI</span> <span class="tag">${how}</span><h3>${c.name}</h3><p><b>Possible department:</b> ${c.dept}</p><p class="muted small">Location: ${esc(l||"Not provided")}${hadPhoto?" · Photo previewed only. It was not analyzed.":""}</p></div>
+  ${safety}
+  <div class="glass res"><h3>➡️ Next steps</h3><ol>${steps.map(x=>`<li>${x}</li>`).join("")}</ol><div class="row">
+    <button type="button" class="btn small" id="toDir">View official channels</button>
+    ${ext(web(c.dept+" official complaint contact "+place+" site:gov.in OR site:nic.in"),"Search (unverified)")}
+    ${l?ext(mapUrl(c.dept.split(/[,;(]| or /)[0],l),"Find on map"):""}
+  </div></div>
+  <div class="glass res"><h3>📝 Formal complaint draft</h3><label class="muted small" for="draft">Check and edit before sending. It is not sent automatically.</label><textarea id="draft"></textarea><div class="row"><button type="button" class="btn" id="copy">📋 Copy Complaint</button></div></div>`;
+  $("draft").value=draft;hasResult=true;
+  offerRadar({key:r.key,desc:d,loc:l,hazard:danger,photo:hadPhoto});
+  $("copy").onclick=copyDraft;
+  $("toDir").onclick=()=>{
+    $("dirSearch").value="";if(place)$("dirLoc").value=place;renderDir();
+    const card=$("dir-"+c.dir);card.scrollIntoView({block:"center"});card.setAttribute("tabindex","-1");card.focus({preventScroll:true});
+  };
+}
+async function copyDraft(){
+  const t=$("draft");
+  try{await navigator.clipboard.writeText(t.value);toast("✓ Complaint copied");}
+  catch(_){
+    t.focus();t.select();
+    let ok=false;try{ok=document.execCommand("copy");}catch(__){}
+    toast(ok?"✓ Complaint copied":"Text selected. Press and hold to copy.");
+  }
+}
+
+/* ---------- Emergency hub ---------- */
+const EM=[
+ {i:"🚓",t:"Police",tip:"Crime in progress, violence or immediate threat.",n:[["100","Police"],["112","Emergency"]],q:"police"},
+ {i:"🚑",t:"Ambulance",tip:"Serious injury or sudden severe illness. State services vary.",n:[["112","Emergency"],["102","Ambulance"]],q:"ambulance"},
+ {i:"🚒",t:"Fire and Rescue",tip:"Get out first. Never use a lift during a fire.",n:[["101","Fire"],["112","Emergency"]],q:"fire and rescue"},
+ {i:"🌊",t:"Disaster Management",tip:"Floods, earthquakes and cyclones. Follow official alerts.",n:[["112","Emergency"],["1078","Disaster helpline"]],q:"disaster management"},
+ {i:"🐘",t:"Forest / Wildlife",tip:"Keep distance. No single national wildlife number is verified here. For immediate danger use 112.",n:[["112","Emergency"]],q:"forest department wildlife rescue"},
+ {i:"🩺",t:"Medical Help",tip:"For urgent danger use 112. For gas leaks, move away before calling.",n:[["112","Emergency"]],q:"hospital emergency"}
+];
+function renderEmergency(){
+  const reg=$("region").value;
+  $("regionMsg").textContent=reg==="IN"?"Showing India numbers. Availability and routing can vary by state. If a number fails, call 112.":reg==="OTHER"?"No numbers are verified for your region. Use your official local emergency number; the 112 shown above is listed here for India.":"Choose India to show service numbers.";
+  $("ecards").innerHTML=EM.map(e=>`<article class="ecard"><h3>${e.i} ${e.t}</h3><p class="muted small">${e.tip}</p><div class="row">${
+    reg==="IN"?e.n.map(([n,t])=>`<a class="call" href="tel:${n}">📞 ${n} ${t}</a>`).join("")
+    :ext(web("official "+e.q+" emergency number in my area"),"Search official number (unverified)")
+  }${ext(mapUrl(e.q,""),"Map")}</div></article>`).join("")+
+  (reg==="IN"?`<p class="small muted" style="grid-column:1/-1">Sources: ${ext("https://india.gov.in/directory/helpline","National Portal helplines")} ${ext("https://depwd.gov.in/?p=16780","1078 listing (depwd.gov.in)")}</p>`:"");
+}
+$("region").onchange=renderEmergency;renderEmergency();
+
+/* ---------- Nearby ---------- */
+const NEAR=[["🏥","Hospitals","hospitals"],["🚓","Police Stations","police station"],["🚒","Fire Stations","fire station"],["🏛️","Government Offices","government office"],["🏢","Municipal Offices","municipal corporation office"],["💊","Pharmacies","pharmacy"],["🆘","Emergency Services","emergency services"]];
+function renderNear(){
+  const a=$("area").value;
+  $("nearGrid").innerHTML=NEAR.map(([i,t,q])=>`<article class="glass tilt"><div class="ico" aria-hidden="true">${i}</div><h3>${t}</h3><div class="row">${ext(esc(mapUrl(q,a)),"Open map","btn small")}</div></article>`).join("");
+  bindTilt($("nearGrid"));
+}
+
+/* ---------- Directory ---------- */
+/* links: [label,url]  nums: [number,label]  Only sourced national entries are listed. */
+const DIR=[
+ {id:"municipal",i:"🏢",t:"Municipal Corporation / Municipality",d:"Local civic services, street lights and public areas.",k:"civic nagar nigam street light",q:"municipal corporation"},
+ {id:"water",i:"🚰",t:"Water Supply Department",d:"Supply failure, leaks and water quality.",k:"tap pipe jal board",q:"water supply department"},
+ {id:"electricity",i:"⚡",t:"Electricity Department",d:"Outages and supply faults. Your bill names your DISCOM.",k:"power discom bijli",q:"electricity distribution company",nums:[["1912","Electricity call centre"]],links:[["Ministry of Power: 1912","https://powermin.gov.in/en/content/electricity-call-center"]]},
+ {id:"pwd",i:"🏗️",t:"Public Works Department (PWD)",d:"State-maintained roads, bridges and public buildings.",k:"pothole bridge",q:"Public Works Department PWD"},
+ {id:"highway",i:"🛣️",t:"Road and Highway Authorities",d:"1033 is for National Highways. Other roads have different owners.",k:"nhai pothole accident",q:"road highway authority",nums:[["1033","National Highway helpline"]],links:[["About the 1033 helpline (AIR News)","https://newsonair.gov.in/nhai-to-upgrade-1033-national-highway-helpline-with-advanced-technology/"]]},
+ {id:"waste",i:"♻️",t:"Waste Management",d:"Garbage collection and sanitation.",k:"garbage trash kachra",q:"municipal solid waste management"},
+ {id:"drain",i:"🕳️",t:"Drainage and Sewer Department",d:"Blocked drains, sewage and waterlogging.",k:"manhole sewage flood",q:"drainage and sewerage department"},
+ {id:"police",i:"🚓",t:"Police",d:"Use emergency numbers for urgent danger; your state police portal for other reports.",k:"crime theft fir",q:"state police citizen portal",nums:[["112","Emergency"],["100","Police"]],links:[["National Portal helplines","https://india.gov.in/directory/helpline"]]},
+ {id:"fire",i:"🚒",t:"Fire and Rescue",d:"Fire and rescue services. LPG leaks have a separate helpline.",k:"gas smoke lpg",q:"fire and rescue services department",nums:[["101","Fire"],["1906","LPG leak"],["112","Emergency"]],links:[["National Portal helplines","https://india.gov.in/directory/helpline"]]},
+ {id:"health",i:"🩺",t:"Ambulance and Healthcare",d:"Ambulance services and public health departments.",k:"hospital medical",q:"district health department hospital",nums:[["112","Emergency"],["102","Ambulance"]],links:[["National Portal helplines","https://india.gov.in/directory/helpline"]]},
+ {id:"forest",i:"🌳",t:"Forest Department",d:"Wildlife, forest land and forest offences. Numbers vary by state.",k:"animal tree snake",q:"state forest department wildlife helpline"},
+ {id:"disaster",i:"🌪️",t:"Disaster Management",d:"State and district disaster authorities.",k:"flood earthquake cyclone",q:"district disaster management authority",nums:[["1078","Disaster helpline"],["112","Emergency"]],links:[["1078 listing (depwd.gov.in)","https://depwd.gov.in/?p=16780"]]},
+ {id:"rail",i:"🚆",t:"Railway Services",d:"Rail travel complaints, enquiries and assistance.",k:"train station",q:"Indian Railways Rail Madad",nums:[["139","Rail Madad"]],links:[["Rail Madad portal","https://railmadad.indianrailways.gov.in/"],["PIB: 139 helpline","https://pib.gov.in/PressReleasePage.aspx?PRID=1703201"]]},
+ {id:"consumer",i:"🛍️",t:"Consumer Complaints",d:"National Consumer Helpline. Phone hours listed officially: 8 AM to 8 PM, except national holidays.",k:"refund product shop",q:"National Consumer Helpline",nums:[["1915","Consumer helpline"]],links:[["Consumer Helpline portal","https://consumerhelpline.gov.in/"],["Official contact details","https://consumerhelpline.gov.in/public/contact"]]},
+ {id:"cyber",i:"🔐",t:"Cybercrime Reporting",d:"Online crime. Report financial fraud as quickly as possible.",k:"scam fraud otp hack",q:"cyber crime police cell",nums:[["1930","Cybercrime helpline"]],links:[["Cybercrime Reporting Portal","https://cybercrime.gov.in/"]]},
+ {id:"women",i:"🤝",t:"Women and Child Assistance",d:"Help for women and children. In immediate danger, use 112.",k:"child abuse domestic violence",q:"women and child development department helpline",nums:[["112","Emergency"],["181","Women helpline"],["1098","Child helpline"]],links:[["NCW helpline listing","https://www.ncw.gov.in/other-useful-helplines/"]]},
+ {id:"gov",i:"🇮🇳",t:"Government Service Portals",d:"Public grievances and government services. Not for emergencies.",k:"cpgrams grievance services",q:"state government public grievance portal",links:[["CPGRAMS public grievances","https://pgportal.gov.in/"],["National Government Services","https://services.india.gov.in/"],["National Portal helplines","https://india.gov.in/directory/helpline"]]}
+];
+function renderDir(){
+  const f=$("dirSearch").value.trim().toLowerCase();
+  let where=$("dirLoc").value.trim();
+  const mapWhere=where;if(isCoords(where))where="";
+  const list=DIR.filter(x=>(x.t+" "+x.d+" "+x.k).toLowerCase().includes(f));
+  $("dirGrid").innerHTML=list.map(x=>`<article class="glass dir" id="dir-${x.id}">
+    <div class="ico" aria-hidden="true">${x.i}</div><h3>${x.t}</h3><p class="muted small">${x.d}</p>
+    ${x.nums?`<p style="margin-top:10px"><span class="tag green">India · sourced numbers</span></p><div class="row" style="margin-top:8px">${x.nums.map(([n,t])=>`<a class="btn ghost small" href="tel:${n}">📞 ${n} ${t}</a>`).join("")}</div>`:`<p class="small muted" style="margin-top:10px">No verified national number or email listed. Check your local official source.</p>`}
+    ${x.links?`<div class="linklist">${x.links.map(([t,u])=>ext(u,t)).join("")}</div>`:""}
+    <details ${x.links?"":"open"}><summary>Local discovery</summary><p style="margin-top:8px"><span class="tag amber">Unverified search results</span></p><div class="linklist">
+      ${ext(esc(web("official "+x.q+" complaint contact "+where+" site:gov.in OR site:nic.in")),"Search government websites")}
+      ${ext(esc(web("official "+x.q+" "+(where||"India"))),"Wider search, including utilities")}
+      ${["gov","cyber","consumer"].includes(x.id)?"":ext(esc(mapUrl(x.q,mapWhere)),"Find offices on map")}
+    </div></details></article>`).join("");
+  $("dirEmpty").hidden=list.length>0;
+}
+$("dirSearch").oninput=renderDir;$("dirLoc").oninput=renderDir;
+
+/* ---------- Motion ---------- */
+const reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
+const fine=window.matchMedia("(hover:hover) and (pointer:fine)");
+let userStill=false;
+try{userStill=localStorage.getItem("nexus-still")==="1";}catch(_){}
+const still=()=>userStill||reduce.matches;
+function bindTilt(root){
+  root.querySelectorAll(".tilt").forEach(card=>{
+    card.onpointermove=e=>{
+      if(still()||!fine.matches)return;
+      const b=card.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;
+      card.style.transform=`perspective(800px) rotateX(${-y*9}deg) rotateY(${x*9}deg) translateY(-4px)`;
+    };
+    card.onpointerleave=()=>card.style.transform="";
+  });
+}
+window.addEventListener("pointermove",e=>{
+  if(still()||!fine.matches)return;
+  const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
+  $("parallax").style.transform=`rotateY(${x*22}deg) rotateX(${-y*18}deg)`;
+},{passive:true});
+window.addEventListener("scroll",()=>{
+  if(!still())document.querySelector(".bg").style.transform=`translateY(${Math.min(scrollY*.025,60)}px)`;
+},{passive:true});
+document.querySelector(".bg").style.top="-70px";
+
+const cv=$("particles"),ctx=cv.getContext("2d");
+let dots=[],raf=0,W=0,H=0,last=0;
+function resize(){
+  const r=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;ctx&&ctx.setTransform(r,0,0,r,0,0);
+  const n=Math.min(70,Math.round(W/18));
+  dots=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*1.6+.5}));
+}
+function draw(t){
+  raf=requestAnimationFrame(draw);
+  if(t-last<32)return;last=t;
+  ctx.clearRect(0,0,W,H);
+  dots.forEach((p,i)=>{
+    p.x=(p.x+p.vx*2+W)%W;p.y=(p.y+p.vy*2+H)%H;
+    ctx.fillStyle="rgba(120,220,255,.65)";ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();
+    for(let j=i+1;j<dots.length;j++){
+      const q=dots[j],d=Math.hypot(p.x-q.x,p.y-q.y);
+      if(d<105){ctx.strokeStyle=`rgba(130,130,255,${(1-d/105)*.2})`;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
+    }
+  });
+}
+function applyMotion(){
+  document.documentElement.classList.toggle("still",still());
+  cancelAnimationFrame(raf);raf=0;
+  if(ctx&&!still()&&!document.hidden)raf=requestAnimationFrame(draw);
+  $("motion").textContent=reduce.matches?"Motion reduced by your device setting":userStill?"▶ Turn motion on":"⏸ Turn motion off";
+  $("motion").disabled=reduce.matches;$("motion").setAttribute("aria-pressed",String(still()));
+}
+$("motion").onclick=()=>{userStill=!userStill;try{localStorage.setItem("nexus-still",userStill?"1":"0");}catch(_){}applyMotion();};
+reduce.addEventListener&&reduce.addEventListener("change",applyMotion);
+document.addEventListener("visibilitychange",applyMotion);
+let rw=innerWidth;window.addEventListener("resize",()=>{if(innerWidth!==rw){rw=innerWidth;resize();}else{cv.width&&resize();}});
+
+/* ---------- Navigation and reveals ---------- */
+function closeMenu(){$("links").classList.remove("open");$("menu").setAttribute("aria-expanded","false");$("menu").setAttribute("aria-label","Open menu");$("menu").textContent="☰";}
+$("menu").onclick=()=>{
+  const open=$("links").classList.toggle("open");
+  $("menu").setAttribute("aria-expanded",String(open));$("menu").setAttribute("aria-label",open?"Close menu":"Open menu");$("menu").textContent=open?"✕":"☰";
+};
+$("links").addEventListener("click",e=>{if(e.target.closest("a"))closeMenu();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
+
+$("area").oninput=renderNear;
+renderNear();renderDir();resize();applyMotion();
+if("IntersectionObserver" in window){
+  document.documentElement.classList.add("js");
+  const reveal=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");reveal.unobserve(e.target);}}),{threshold:0,rootMargin:"0px 0px -40px 0px"});
+  document.querySelectorAll(".reveal").forEach(e=>reveal.observe(e));
+  const spy=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting)document.querySelectorAll(".links a").forEach(a=>a.classList.toggle("active",a.hash==="#"+e.target.id));
+  }),{rootMargin:"-30% 0px -65% 0px"});
+  document.querySelectorAll("main>section").forEach(s=>spy.observe(s));
+}
+/* ---------- Community Radar (Project NEXUS) ---------- */
+const KEY="nexus-radar-v1",DAY=864e5,WINDOW=30,RADIUS=200;
+const STATUS=["New","Reviewed","Assigned","In progress","Awaiting verification","Verified resolved","Reopened"];
+const NEXT={"New":"Reviewed","Reviewed":"Assigned","Assigned":"In progress","In progress":"Awaiting verification","Reopened":"Assigned"};
+let db={reports:[],problems:[]},selected="",canStore=true;
+function validData(x){
+  return x&&Array.isArray(x.reports)&&Array.isArray(x.problems)&&
+   x.problems.every(p=>p&&/^NX-[A-Z0-9]+$/.test(p.id)&&Object.hasOwn(CATS,p.key)&&STATUS.includes(p.status)&&Array.isArray(p.history))&&
+   x.reports.every(r=>r&&typeof r.pid==="string"&&typeof r.desc==="string"&&typeof r.loc==="string"&&Number.isFinite(r.at));
+}
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(validData(x))db=x;}catch(_){}}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(db));canStore=true;}catch(_){canStore=false;}
+  if(!canStore)$("radarMsg").textContent="This browser is blocking storage. Radar data will be lost when you close the page.";
+}
+const newId=()=>"NX-"+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*1296).toString(36).toUpperCase();
+const coordsOf=s=>{if(!isCoords(s||""))return null;const [a,b]=s.split(",").map(Number);return Math.abs(a)<=90&&Math.abs(b)<=180?[a,b]:null;};
+function metres(a,b){
+  const R=6371000,q=Math.PI/180,x=Math.sin((b[0]-a[0])*q/2),y=Math.sin((b[1]-a[1])*q/2);
+  return 2*R*Math.asin(Math.sqrt(x*x+Math.cos(a[0]*q)*Math.cos(b[0]*q)*y*y));
+}
+const STOP=new Set("the a an near at in on of opposite behind beside next to road street area city and".split(" "));
+const words=s=>new Set(String(s).toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(w=>w&&!STOP.has(w)));
+function samePlace(a,b){
+  const A=words(a),B=words(b);if(!A.size||!B.size)return false;
+  const na=[...A].filter(w=>/\d/.test(w)).sort().join(),nb=[...B].filter(w=>/\d/.test(w)).sort().join();
+  if(na!==nb)return false;               /* Ward 2 and Ward 3 are different places */
+  const common=[...A].filter(w=>B.has(w)).length;
+  return common/(A.size+B.size-common)>=.6;
+}
+const ofProblem=id=>db.reports.filter(r=>r.pid===id);
+function findMatches(n){
+  const c=coordsOf(n.coords);
+  return db.problems.map(p=>{
+    if(p.key!==n.key||p.status==="Verified resolved")return null;
+    for(const r of ofProblem(p.id)){
+      if(Math.abs(n.at-r.at)>WINDOW*DAY)continue;
+      const rc=coordsOf(r.coords);
+      if(c&&rc){const m=metres(c,rc);if(m<=RADIUS)return{p,why:"Same category, about "+Math.round(m)+" m apart, within "+WINDOW+" days"};}
+      else if(samePlace(n.loc,r.loc))return{p,why:"Same category, similar location text, within "+WINDOW+" days"};
+    }
+    return null;
+  }).filter(Boolean);
+}
+const log=(p,text,type="note",at=Date.now())=>p.history.push({at,text,type});
+function addReport(n,pid){
+  let p=db.problems.find(x=>x.id===pid);
+  if(!p){p={id:newId(),key:n.key,status:"New",history:[],sample:!!n.sample};db.problems.push(p);log(p,"Problem created","created",n.at);}
+  else if(p.status==="Awaiting verification"){p.status="Reopened";log(p,"Reopened: a new related report arrived","status",n.at);}
+  db.reports.push({id:newId(),pid:p.id,desc:n.desc,loc:n.loc,coords:n.coords||"",at:n.at,hazard:!!n.hazard,photo:!!n.photo,channel:n.channel||"Self",sample:!!n.sample});
+  log(p,"Report linked ("+(n.channel||"Self")+")","report",n.at);
+  return p;
+}
+function dna(p,now=Date.now()){
+  const rs=ofProblem(p.id).sort((a,b)=>a.at-b.at);
+  const first=rs[0]?rs[0].at:now,last=rs.length?rs[rs.length-1].at:now;
+  const closed=p.status==="Verified resolved"?[...p.history].reverse().find(h=>h.type==="verified"):null;
+  const days=Math.max(0,Math.floor(((closed?closed.at:now)-first)/DAY));
+  const week=rs.filter(r=>now-r.at<7*DAY).length,prev=rs.filter(r=>now-r.at>=7*DAY&&now-r.at<14*DAY).length;
+  const hazard=rs.some(r=>r.hazard),open=p.status!=="Verified resolved";
+  const parts=[["Hazard keyword",hazard?40:0,40],["Reach (6 per report)",Math.min(30,rs.length*6),30],["Persistence (1 per day)",Math.min(20,days),20],["This week (2 per report)",Math.min(10,week*2),10]];
+  const score=parts.reduce((n,x)=>n+x[1],0);
+  const why=[];
+  if(open&&hazard)why.push("hazard keyword");
+  if(open&&rs.length>=3)why.push(rs.length+" linked reports");
+  if(open&&week>=2&&week>prev)why.push("rising: "+week+" this week, "+prev+" the week before");
+  const loc=(rs.find(r=>r.loc&&!isCoords(r.loc))||{}).loc||"Unnamed spot";
+  const withC=rs.map(r=>coordsOf(r.coords)).filter(Boolean);
+  const pos=withC.length?[0,1].map(i=>withC.reduce((n,c)=>n+c[i],0)/withC.length):null;
+  return{rs,first,last,days,week,hazard,parts,score,why,loc,pos,open,evidence:rs.filter(r=>r.photo).length};
+}
+const fmt=t=>new Date(t).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+const sampleTag=p=>p.sample?' <span class="tag amber">SAMPLE</span>':"";
+
+/* Add to radar from an analysed report */
+function offerRadar(a){
+  const inline=coordsOf(a.loc);
+  $("results").insertAdjacentHTML("beforeend",`<div class="glass res" id="radarAdd"><h3>📡 Add to Community Radar</h3>
+  <p class="muted small">Saved only in this browser. Do not include names, phone numbers or other personal details. The photo is not saved.</p>
+  <label class="lb" for="rArea">Area or landmark</label><input type="text" id="rArea" maxlength="120" placeholder="Example: Ward 4, near bus stand">
+  <label class="lb" for="rChannel">Intake</label><select id="rChannel"><option value="Self">I am reporting</option><option value="Help desk">Help desk, assisting a resident</option></select>
+  <label class="check"><input type="checkbox" id="rConsent"><span>I agree to save this description and location in this browser.</span></label>
+  <div class="row"><button type="button" class="btn" id="rCheck">Check for related reports</button></div><div id="rMatch" aria-live="polite"></div></div>`);
+  if(!inline)$("rArea").value=a.loc.slice(0,120);
+  const reset=()=>$("rMatch").innerHTML="";
+  $("rArea").oninput=reset;
+  $("rCheck").onclick=()=>{
+    const area=$("rArea").value.trim();
+    if(!$("rConsent").checked){$("rMatch").innerHTML='<p class="msg">Please tick the consent box first.</p>';return;}
+    if(!area&&!inline){$("rMatch").innerHTML='<p class="msg">Add an area or landmark so related reports can be connected.</p>';return;}
+    const n={key:a.key,desc:a.desc||"Photo report, no description",loc:area||a.loc,coords:inline?a.loc.replace(/\s/g,""):"",hazard:a.hazard,photo:a.photo,at:Date.now()};
+    const m=findMatches(n);
+    $("rMatch").innerHTML=(m.length?`<p style="margin-top:12px"><b>Possible related problem found. Is it the same one?</b></p>`+m.map(x=>{const d=dna(x.p);return `<div class="notice" style="margin:10px 0 0"><b>${x.p.id}</b>${sampleTag(x.p)} · ${esc(d.loc)} · ${d.rs.length} report(s)<br><span class="small">${x.why}. Latest: “${esc(d.rs[d.rs.length-1].desc.slice(0,140))}”</span><div class="row"><button type="button" class="btn small" data-join="${x.p.id}">Yes, same problem</button></div></div>`}).join(""):'<p class="muted small" style="margin-top:12px">No likely match found.</p>')+
+      '<div class="row"><button type="button" class="btn ghost small" data-join="">Save as a new problem</button></div>';
+    $("rMatch").querySelectorAll("[data-join]").forEach(b=>b.onclick=()=>{
+      n.channel=$("rChannel").value;
+      const p=addReport(n,b.dataset.join);selected=p.id;save();$("statusFilter").value="open";renderRadar();
+      $("radarAdd").innerHTML=`<h3>✓ Added to ${p.id}</h3><p class="muted small">Saved on this device only. Nothing was sent to an authority.</p><div class="row"><a class="btn" href="#radar">View on Community Radar</a></div>`;
+    });
+  };
+}
+
+function renderMap(items){
+  const pts=items.filter(x=>x.d.pos);
+  let g="";for(let x=0;x<=600;x+=60)g+=`<line x1="${x}" y1="0" x2="${x}" y2="380" stroke="#1b2b55"/>`;for(let y=10;y<=380;y+=60)g+=`<line x1="0" y1="${y}" x2="600" y2="${y}" stroke="#1b2b55"/>`;
+  if(pts.length){
+    const lat=pts.map(x=>x.d.pos[0]),lon=pts.map(x=>x.d.pos[1]);
+    const mid=(a)=>(Math.min(...a)+Math.max(...a))/2,mlat=mid(lat),mlon=mid(lon),k=Math.cos(mlat*Math.PI/180);
+    const spanX=Math.max((Math.max(...lon)-Math.min(...lon))*k,.004),spanY=Math.max(Math.max(...lat)-Math.min(...lat),.0025);
+    const scale=Math.min(500/spanX,280/spanY);
+    g+=pts.map(({p,d})=>{
+      const x=300+(d.pos[1]-mlon)*k*scale,y=190-(d.pos[0]-mlat)*scale,r=Math.min(30,11+d.rs.length*3);
+      const col=!d.open?"#6ff0bd":d.hazard?"#ff5a6e":d.why.length?"#ffd27a":"#38e8ff";
+      return `<g class="dot" tabindex="0" role="button" data-id="${p.id}" aria-label="${esc(CATS[p.key].name+", "+d.loc+", "+d.rs.length+" reports")}"><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity=".8" ${p.id===selected?'stroke="#fff" stroke-width="3"':""}/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#05102a">${d.rs.length}</text></g>`;
+    }).join("");
+  }else g+='<text x="300" y="195" text-anchor="middle" fill="#a3b3d1" font-size="16">No problems with coordinates to plot</text>';
+  $("map").innerHTML=g;
+  const missing=items.length-pts.length;
+  $("mapNote").textContent="Red: hazard. Amber: signal. Blue: open. Green: verified."+(missing?" "+missing+" problem(s) without coordinates are in the list only.":"");
+  $("map").querySelectorAll(".dot").forEach(el=>{
+    el.onclick=()=>pick(el.dataset.id);
+    el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(el.dataset.id);}};
+  });
+}
+function pick(id){selected=id;renderRadar();$("detail").scrollIntoView({block:"nearest"});}
+
+function renderDetail(){
+  const p=db.problems.find(x=>x.id===selected);
+  if(!p){$("detail").innerHTML='<h3>Problem DNA</h3><p class="muted">Select a problem to see its fingerprint, review it and track its status.</p>';return;}
+  const d=dna(p),team=$("teamMode")?$("teamMode").checked:false;
+  const map=d.pos&&!p.sample?ext("https://www.openstreetmap.org/?mlat="+d.pos[0].toFixed(3)+"&mlon="+d.pos[1].toFixed(3)+"#map=16/"+d.pos[0].toFixed(3)+"/"+d.pos[1].toFixed(3),"Approximate area on OpenStreetMap"):"";
+  const next=NEXT[p.status];
+  let actions="";
+  if(p.status==="Awaiting verification")actions=`<div class="notice" style="margin-top:14px"><b>Resident check: is the problem fixed?</b><br><span class="small">Check only from a safe place.</span><div class="row"><button type="button" class="btn small" id="yesFix">✓ Yes, it is fixed</button><button type="button" class="btn ghost small" id="noFix">✕ No, still a problem</button></div></div>`;
+  $("detail").innerHTML=`<span class="tag">Problem DNA</span>${sampleTag(p)}<h3 style="margin-top:8px">${CATS[p.key].name} · ${esc(d.loc)}</h3>
+  <dl class="dna"><dt>ID</dt><dd>${p.id}</dd><dt>Category</dt><dd>${CATS[p.key].name}</dd><dt>Location</dt><dd>${esc(d.loc)}${d.pos?" (about "+d.pos[0].toFixed(3)+", "+d.pos[1].toFixed(3)+(p.sample?", fictional position":"")+")":""}</dd><dt>First / latest</dt><dd>${fmt(d.first)} / ${fmt(d.last)}</dd><dt>Report volume</dt><dd>${d.rs.length}</dd><dt>Evidence</dt><dd>${d.evidence} report(s) had a photo (files not saved or checked)</dd><dt>Duration</dt><dd>${d.days} day(s)</dd><dt>Status</dt><dd><b>${p.status}</b></dd><dt>Possible route</dt><dd>${CATS[p.key].dept}</dd></dl>
+  <p style="margin-top:12px"><b>Priority ${d.score}/100</b> <span class="muted small">${d.parts.map(x=>x[0]+": "+x[1]+"/"+x[2]).join(" · ")}</span></p>
+  ${d.hazard&&d.open?'<div class="row"><a class="call" href="tel:112">📞 Danger now? Call 112 (India)</a></div>':""}
+  <div class="row">${map}</div>${actions}
+  <details><summary>Linked reports (${d.rs.length})</summary><ul class="log">${d.rs.map(r=>`<li>${fmt(r.at)} · ${esc(r.channel||"Self")}: ${esc(r.desc)}${team&&d.rs.length>1?` <button type="button" class="btn ghost small" data-split="${esc(r.id)}">Not the same: separate</button>`:""}</li>`).join("")}</ul></details>
+  <label class="check"><input type="checkbox" id="teamMode" ${team?"checked":""}><span><b>Review team view (demo).</b> There is no sign-in. A real pilot needs role-based access.</span></label>
+  ${team?`<label class="lb" for="note">Action or note</label><input type="text" id="note" maxlength="200" placeholder="Example: Valve replaced; checking for leaks">
+  <label class="lb" for="outcome">Outcome of this action</label><select id="outcome"><option>Not known yet</option><option>Worked</option><option>Did not work</option></select>
+  <div class="row"><button type="button" class="btn ghost small" id="addNote">Record in Resolution Memory</button>${next?`<button type="button" class="btn small" id="advance">Move to “${next}”</button>`:""}</div>
+  <p class="muted small" style="margin-top:8px">Assign and update only what a person has actually done. Nothing is routed automatically.</p><p class="msg" id="teamMsg" role="status"></p>`:""}
+  <details><summary>History</summary><ul class="log">${p.history.map(h=>`<li>${fmt(h.at)}: ${esc(h.text)}</li>`).join("")}</ul></details>`;
+  const done=()=>{save();renderRadar();};
+  const status=(s,type,text)=>{p.status=s;log(p,text,type);done();};
+  $("teamMode").onchange=renderDetail;
+  if($("yesFix"))$("yesFix").onclick=()=>status("Verified resolved","verified","Resident response: fixed");
+  if($("noFix"))$("noFix").onclick=()=>status("Reopened","status","Resident response: not fixed. Reopened");
+  if($("advance"))$("advance").onclick=()=>{
+    if((next==="Assigned"||next==="Awaiting verification")&&!$("note").value.trim()){$("teamMsg").textContent=next==="Assigned"?"First type who it is assigned to in the note box.":"First describe what was done in the note box.";return;}
+    const t=$("note").value.trim();
+    if(t)log(p,t+" [Outcome: "+$("outcome").value+"]","action");
+    status(next,"status","Status: "+next);
+  };
+  if($("addNote"))$("addNote").onclick=()=>{
+    const t=$("note").value.trim();if(!t){$("teamMsg").textContent="Type the action or note first.";return;}
+    log(p,t+" [Outcome: "+$("outcome").value+"]","action");done();toast("✓ Recorded");
+  };
+  $("detail").querySelectorAll("[data-split]").forEach(b=>b.onclick=()=>{
+    const r=db.reports.find(x=>x.id===b.dataset.split);if(!r)return;
+    const q={id:newId(),key:p.key,status:"New",history:[],sample:p.sample};db.problems.push(q);r.pid=q.id;
+    log(p,"A reviewer separated one report into "+q.id);log(q,"Created by separating a report from "+p.id,"created");
+    done();toast("✓ Report separated");
+  });
+}
+
+function renderRadar(){
+  const items=db.problems.map(p=>({p,d:dna(p)})).filter(x=>x.d.rs.length).sort((a,b)=>b.d.open-a.d.open||b.d.score-a.d.score);
+  const f=$("statusFilter").value,shown=items.filter(x=>f==="all"||(f==="open")===x.d.open);
+  const total=db.reports.length,verified=items.filter(x=>!x.d.open).length,signals=items.filter(x=>x.d.why.length);
+  $("kpis").innerHTML=[[total,"Reports"],[items.length,"Distinct problems"],[signals.length,"Early-warning signals"],[verified,"Verified resolved"]].map(([v,t])=>`<div class="stat"><b>${v}</b><span>${t}</span></div>`).join("");
+  $("clusters").innerHTML=shown.map(({p,d})=>`<button type="button" class="cl" data-id="${p.id}" aria-pressed="${p.id===selected}"><span class="tag ${d.hazard&&d.open?"amber":""}">Priority ${d.score}</span> <span class="tag green">${p.status}</span>${sampleTag(p)}<br><b>${CATS[p.key].name}</b><br><span class="muted small">${esc(d.loc)} · ${d.rs.length} report(s) · ${d.days} day(s)</span></button>`).join("")||'<p class="muted">No problems here yet. Add a report, or load the sample neighbourhood.</p>';
+  $("clusters").querySelectorAll(".cl").forEach(b=>b.onclick=()=>pick(b.dataset.id));
+  renderMap(shown);
+  $("signals").innerHTML=signals.map(({p,d})=>`<li><b>${CATS[p.key].name}</b>, ${esc(d.loc)}${sampleTag(p)}: ${d.why.join("; ")}</li>`).join("")||"<li>No signals right now. This does not mean there is no risk.</li>";
+
+  /* Community Power Index */
+  if(!total)$("power").innerHTML='<p class="muted">Needs at least one report.</p>';
+  else{
+    const areas=new Set(items.map(x=>[...words(x.d.loc)].sort().join(" "))).size;
+    const parts=[["Participation",Math.min(1,total/20),total+" of a 20-report demo target"],["Reporting coverage",Math.min(1,areas/5),areas+" of a 5-location demo target"],["Verified resolution",verified/items.length,verified+" of "+items.length+" problems"]];
+    const index=Math.round(parts.reduce((n,x)=>n+x[1],0)/3*100);
+    $("power").innerHTML=`<div class="stat" style="margin:10px 0"><b>${index}/100</b><span>Average of three equal parts. Targets are demo assumptions. It never ranks individuals.</span></div><ul class="log">${parts.map(x=>`<li>${x[0]}: ${Math.round(x[1]*100)}% (${x[2]})</li>`).join("")}</ul><p class="muted small">Reports are counted, not unique people. A low score can mean under-reporting.</p>`;
+  }
+
+  const q=$("memSearch").value.trim().toLowerCase();
+  const mem=db.problems.flatMap(p=>{
+    const d=dna(p),head=CATS[p.key].name+", "+d.loc;
+    return p.history.filter(h=>h.type==="action"||h.type==="verified"||h.text.includes("not fixed")).map(h=>({at:h.at,p,text:head+": "+h.text+" · Now: "+p.status}));
+  }).filter(x=>x.text.toLowerCase().includes(q)).sort((a,b)=>b.at-a.at);
+  $("memory").innerHTML=mem.map(x=>`<li>${fmt(x.at)} · ${esc(x.text)}${sampleTag(x.p)}</li>`).join("")||"<li>No matching actions recorded yet.</li>";
+
+  /* Pilot measures (slide 11) */
+  const avg=a=>{if(!a.length)return "No data yet";const h=a.reduce((n,x)=>n+x,0)/a.length/36e5;return h<1?"Under 1 hour":h<48?Math.round(h)+" hour(s)":(h/24).toFixed(1)+" days";};
+  const ack=[],res=[];
+  items.forEach(({p,d})=>{
+    const a=p.history.find(h=>h.type==="status");if(a)ack.push(Math.max(0,a.at-d.first));
+    const rev=p.history.find(h=>h.type==="status"&&h.text==="Status: Reviewed");
+    if(!d.open&&rev){const v=[...p.history].reverse().find(h=>h.type==="verified");if(v)res.push(Math.max(0,v.at-d.first));}
+  });
+  const good=db.reports.filter(r=>r.photo&&r.loc).length,linked=total-items.length;
+  $("measures").innerHTML=[
+    ["Report quality",total?Math.round(good/total*100)+"% have category, location and a photo":"No data yet"],
+    ["Duplicate reduction",total?linked+" report(s) joined to an existing problem ("+Math.round(linked/total*100)+"%)":"No data yet"],
+    ["Time to first status update",avg(ack)],
+    ["Time to verified closure",avg(res)+" (from first report)"],
+    ["Trust & coverage",new Set(items.map(x=>x.d.loc.toLowerCase())).size+" location label(s). Trust and user groups need pilot surveys."]
+  ].map(([a,b])=>`<tr><th>${a}</th><td>${b}</td></tr>`).join("");
+  renderDetail();
+}
+
+/* Sample neighbourhood: slide 12. Five reports; three similar ones form one cluster. */
+$("sample").onclick=()=>{
+  if(db.problems.some(p=>p.sample)){$("radarMsg").textContent="Sample data is already loaded. Clear radar data to reload it.";return;}
+  const now=Date.now(),S=(key,desc,loc,coords,ago,hazard,photo)=>({key,desc,loc,coords,at:now-ago*DAY,hazard,photo,sample:true});
+  const w=addReport(S("water","Water leaking from the public tap","Sample Ward A, market corner","0.01000,0.01000",9,false,true),"");
+  addReport(S("water","Tap near the market is still leaking","Sample Ward A, market corner","0.01040,0.01030",4,false,false),w.id);
+  addReport(S("water","Pipe leak, water spreading on the lane","Sample Ward A, market corner","0.01020,0.01070",1,false,true),w.id);
+  addReport(S("road","Pothole on the school lane","Sample Ward A, school lane","0.00650,0.01650",6,false,true),"");
+  addReport(S("streetlight","Streetlight not working","Sample Ward A, park gate","0.00520,0.01850",2,false,false),"");
+  selected=w.id;save();$("radarMsg").textContent="Loaded 5 fictional sample reports forming 3 problems.";$("statusFilter").value="open";renderRadar();
+};
+$("clear").onclick=()=>{
+  if(!confirm("Delete all Community Radar data saved in this browser?"))return;
+  db={reports:[],problems:[]};selected="";try{localStorage.removeItem(KEY);}catch(_){}
+  $("radarMsg").textContent="Radar data cleared.";renderRadar();
+};
+$("export").onclick=()=>{
+  if(!db.reports.length){$("radarMsg").textContent="There is no data to export.";return;}
+  const u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"})),a=document.createElement("a");
+  a.href=u;a.download="nexus-radar-data.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+  $("radarMsg").textContent="Export includes descriptions and exact locations. Share it carefully.";
+};
+$("statusFilter").onchange=renderRadar;$("memSearch").oninput=renderRadar;
+window.addEventListener("storage",e=>{if(e.key===KEY){db={reports:[],problems:[]};load();renderRadar();}});
+load();renderRadar();
+</script>
+</body>
+</html>
